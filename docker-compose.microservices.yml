@@ -1,0 +1,760 @@
+# services:
+#   identity-db:
+#     image: mcr.microsoft.com/mssql/server:2022-latest
+#     container_name: identity-db
+#     environment:
+#       ACCEPT_EULA: "Y"
+#       MSSQL_SA_PASSWORD: "YourStrong@Password123"
+#     ports:
+#       - "1434:1433"
+#     volumes:
+#       - identity_sql_data:/var/opt/mssql
+#     networks:
+#       - microservices-net
+
+#   order-db:
+#     image: mcr.microsoft.com/mssql/server:2022-latest
+#     container_name: order-db
+#     environment:
+#       ACCEPT_EULA: "Y"
+#       MSSQL_SA_PASSWORD: "YourStrong@Password123"
+#     ports:
+#       - "1435:1433"
+#     volumes:
+#       - order_sql_data:/var/opt/mssql
+#     networks:
+#       - microservices-net
+
+#   mongo:
+#     image: mongo:7.0
+#     container_name: mongo
+#     ports:
+#       - "27018:27017"
+#     volumes:
+#       - mongo_data:/data/db
+#     networks:
+#       - microservices-net
+
+#   redis:
+#     image: redis:7.2
+#     container_name: redis
+#     ports:
+#       - "6379:6379"
+#     volumes:
+#       - redis_data:/data
+#     networks:
+#       - microservices-net
+
+#   rabbitmq:
+#     image: rabbitmq:3-management
+#     container_name: rabbitmq
+#     ports:
+#       - "5672:5672"
+#       - "15672:15672"
+#     networks:
+#       - microservices-net
+
+#   identity-service:
+#     build:
+#       context: .
+#       dockerfile: services/IdentityService/Dockerfile
+#     container_name: identity_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       ConnectionStrings__IdentityConnection: Server=identity-db,1433;Database=IdentityDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+#       Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+#       Jwt__Issuer: IdentityService
+#       Jwt__Audience: IdentityClients
+#       Jwt__ExpireMinutes: 60
+#     depends_on:
+#       - identity-db
+#     networks:
+#       - microservices-net
+
+#   donor-db:
+#     image: mcr.microsoft.com/mssql/server:2022-latest
+#     container_name: donor-db
+#     environment:
+#       ACCEPT_EULA: "Y"
+#       MSSQL_SA_PASSWORD: "YourStrong@Password123"
+#     ports:
+#       - "1436:1433"
+#     volumes:
+#       - donor_sql_data:/var/opt/mssql
+#     networks:
+#       - microservices-net
+
+#   donor-service:
+#     build:
+#       context: .
+#       dockerfile: services/DonorService/Dockerfile
+#     container_name: donor_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       ConnectionStrings__DonorConnection: Server=donor-db,1433;Database=DonorDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+#       Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+#       Jwt__Issuer: IdentityService
+#       Jwt__Audience: IdentityClients
+#     depends_on:
+#       - donor-db
+#     networks:
+#       - microservices-net
+
+#   raffle-db:
+#     image: mcr.microsoft.com/mssql/server:2022-latest
+#     container_name: raffle-db
+#     environment:
+#       ACCEPT_EULA: "Y"
+#       MSSQL_SA_PASSWORD: "YourStrong@Password123"
+#     ports:
+#       - "1437:1433"
+#     volumes:
+#       - raffle_sql_data:/var/opt/mssql
+#     networks:
+#       - microservices-net
+
+#   raffle-service:
+#     build:
+#       context: .
+#       dockerfile: services/RaffleService/Dockerfile
+#     container_name: raffle_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       ConnectionStrings__RaffleConnection: Server=raffle-db,1433;Database=RaffleDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+#       Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+#       Jwt__Issuer: IdentityService
+#       Jwt__Audience: IdentityClients
+#     depends_on:
+#       - raffle-db
+#     networks:
+#       - microservices-net
+
+#   userauth-db:
+#     image: mcr.microsoft.com/mssql/server:2022-latest
+#     container_name: userauth-db
+#     environment:
+#       ACCEPT_EULA: "Y"
+#       MSSQL_SA_PASSWORD: "YourStrong@Password123"
+#     ports:
+#       - "1438:1433"
+#     volumes:
+#       - userauth_sql_data:/var/opt/mssql
+#     networks:
+#       - microservices-net
+
+#   userauth-service:
+#     build:
+#       context: .
+#       dockerfile: services/UserAuthService/Dockerfile
+#     container_name: userauth_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       ConnectionStrings__UserAuthConnection: Server=userauth-db,1433;Database=UserAuthDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+#       Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+#       Jwt__Issuer: IdentityService
+#       Jwt__Audience: IdentityClients
+#     depends_on:
+#       - userauth-db
+#     networks:
+#       - microservices-net
+
+#   product-catalog-service-1:
+#     build:
+#       context: .
+#       dockerfile: services/ProductCatalogService/Dockerfile
+#     container_name: product-catalog-1
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       MongoSettings__ConnectionString: mongodb://mongo:27017
+#       MongoSettings__DatabaseName: ProductCatalogDb
+#       RedisSettings__ConnectionString: redis:6379
+#       Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+#       Jwt__Issuer: IdentityService
+#       Jwt__Audience: IdentityClients
+#     depends_on:
+#       - mongo
+#       - redis
+#     healthcheck:
+#       test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+#       interval: 15s
+#       timeout: 5s
+#       retries: 10
+#     networks:
+#       - microservices-net
+
+#   product-catalog-service-2:
+#     build:
+#       context: .
+#       dockerfile: services/ProductCatalogService/Dockerfile
+#     container_name: product-catalog-2
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       MongoSettings__ConnectionString: mongodb://mongo:27017
+#       MongoSettings__DatabaseName: ProductCatalogDb
+#       RedisSettings__ConnectionString: redis:6379
+#       Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+#       Jwt__Issuer: IdentityService
+#       Jwt__Audience: IdentityClients
+#     depends_on:
+#       - mongo
+#       - redis
+#     healthcheck:
+#       test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+#       interval: 15s
+#       timeout: 5s
+#       retries: 10
+#     networks:
+#       - microservices-net
+
+#   product-catalog-proxy:
+#     image: nginx:1.25
+#     container_name: product_catalog_proxy
+#     volumes:
+#       - ./nginx/catalog.conf:/etc/nginx/nginx.conf:ro
+#     depends_on:
+#       - product-catalog-service-1
+#       - product-catalog-service-2
+#     networks:
+#       - microservices-net
+
+#   order-service:
+#     build:
+#       context: .
+#       dockerfile: services/OrderService/Dockerfile
+#     container_name: order_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       ConnectionStrings__OrderConnection: Server=order-db,1433;Database=OrderDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+#       RabbitMQ__HostName: rabbitmq
+#       RabbitMQ__Port: 5672
+#       RabbitMQ__UserName: guest
+#       RabbitMQ__Password: guest
+#     depends_on:
+#       - order-db
+#       - rabbitmq
+#     healthcheck:
+#       test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+#       interval: 15s
+#       timeout: 5s
+#       retries: 10
+#     networks:
+#       - microservices-net
+
+#   inventory-service:
+#     build:
+#       context: .
+#       dockerfile: services/InventoryService/Dockerfile
+#     container_name: inventory_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       RedisSettings__ConnectionString: redis:6379
+#       RabbitMQ__HostName: rabbitmq
+#       RabbitMQ__Port: 5672
+#       RabbitMQ__UserName: guest
+#       RabbitMQ__Password: guest
+#     depends_on:
+#       - redis
+#       - rabbitmq
+#     healthcheck:
+#       test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+#       interval: 15s
+#       timeout: 5s
+#       retries: 10
+#     networks:
+#       - microservices-net
+
+#   notification-service:
+#     build:
+#       context: .
+#       dockerfile: services/NotificationService/Dockerfile
+#     container_name: notification_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#       Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+#       Jwt__Issuer: IdentityService
+#       Jwt__Audience: IdentityClients
+#       RabbitMQ__HostName: rabbitmq
+#       RabbitMQ__Port: 5672
+#       RabbitMQ__UserName: guest
+#       RabbitMQ__Password: guest
+#     depends_on:
+#       - rabbitmq
+#     healthcheck:
+#       test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+#       interval: 15s
+#       timeout: 5s
+#       retries: 10
+#     networks:
+#       - microservices-net
+
+#   gateway:
+#     build:
+#       context: .
+#       dockerfile: services/Gateway/Dockerfile
+#     container_name: api_gateway
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#     ports:
+#       - "5000:80"
+#     depends_on:
+#       - identity-service
+#       - donor-service
+#       - raffle-service
+#       - userauth-service
+#       - product-catalog-proxy
+#       - order-service
+#       - inventory-service
+#       - notification-service
+#     healthcheck:
+#       test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+#       interval: 15s
+#       timeout: 5s
+#       retries: 10
+#     networks:
+#       - microservices-net
+
+#   bff:
+#     build:
+#       context: .
+#       dockerfile: services/Bff/Dockerfile
+#     container_name: bff_service
+#     environment:
+#       ASPNETCORE_ENVIRONMENT: Development
+#       ASPNETCORE_URLS: http://+:80
+#     depends_on:
+#       - gateway
+#     networks:
+#       - microservices-net
+
+#   nginx_lb:
+#     image: nginx:1.25
+#     container_name: nginx_lb
+#     volumes:
+#       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+#     depends_on:
+#       - product-catalog-proxy
+#       - gateway
+#     networks:
+#       - microservices-net
+
+# networks:
+#   microservices-net:
+#     driver: bridge
+
+# volumes:
+#   identity_sql_data:
+#   donor_sql_data:
+#   order_sql_data:
+#   raffle_sql_data:
+#   userauth_sql_data:
+#   mongo_data:
+#   redis_data:
+services:
+  identity-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: identity-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Password123"
+    volumes:
+      - identity_sql_data:/var/opt/mssql
+    networks:
+      - microservices-net
+
+  order-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: order-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Password123"
+    volumes:
+      - order_sql_data:/var/opt/mssql
+    networks:
+      - microservices-net
+
+  mongo:
+    image: mongo:7.0
+    container_name: mongo
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - microservices-net
+
+  redis:
+    image: redis:7.2
+    container_name: redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - microservices-net
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    networks:
+      - microservices-net
+
+  seq:
+    image: datalust/seq:2024.3
+    container_name: seq
+    environment:
+      ACCEPT_EULA: "Y"
+    ports:
+      - "5341:80"
+    networks:
+      - microservices-net
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: services/IdentityService/Dockerfile
+    container_name: identity_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__IdentityConnection: Server=identity-db,1433;Database=IdentityDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+      Jwt__Issuer: IdentityService
+      Jwt__Audience: IdentityClients
+      Jwt__ExpireMinutes: 60
+      Seq__Url: http://seq
+    depends_on:
+      - identity-db
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  donor-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: donor-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Password123"
+    volumes:
+      - donor_sql_data:/var/opt/mssql
+    networks:
+      - microservices-net
+
+  donor-service:
+    build:
+      context: .
+      dockerfile: services/DonorService/Dockerfile
+    container_name: donor_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__DonorConnection: Server=donor-db,1433;Database=DonorDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+      Jwt__Issuer: IdentityService
+      Jwt__Audience: IdentityClients
+      Seq__Url: http://seq
+    depends_on:
+      - donor-db
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  raffle-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: raffle-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Password123"
+    volumes:
+      - raffle_sql_data:/var/opt/mssql
+    networks:
+      - microservices-net
+
+  raffle-service:
+    build:
+      context: .
+      dockerfile: services/RaffleService/Dockerfile
+    container_name: raffle_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__RaffleConnection: Server=raffle-db,1433;Database=RaffleDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+      Jwt__Issuer: IdentityService
+      Jwt__Audience: IdentityClients
+      Seq__Url: http://seq
+    depends_on:
+      - raffle-db
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  userauth-db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: userauth-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong@Password123"
+    volumes:
+      - userauth_sql_data:/var/opt/mssql
+    networks:
+      - microservices-net
+
+  userauth-service:
+    build:
+      context: .
+      dockerfile: services/UserAuthService/Dockerfile
+    container_name: userauth_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__UserAuthConnection: Server=userauth-db,1433;Database=UserAuthDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+      Jwt__Issuer: IdentityService
+      Jwt__Audience: IdentityClients
+      Seq__Url: http://seq
+    depends_on:
+      - userauth-db
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  product-catalog-service-1:
+    build:
+      context: .
+      dockerfile: services/ProductCatalogService/Dockerfile
+    container_name: product-catalog-1
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      MongoSettings__ConnectionString: mongodb://mongo:27017
+      MongoSettings__DatabaseName: ProductCatalogDb
+      RedisSettings__ConnectionString: redis:6379
+      Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+      Jwt__Issuer: IdentityService
+      Jwt__Audience: IdentityClients
+      Seq__Url: http://seq
+    depends_on:
+      - mongo
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  product-catalog-service-2:
+    build:
+      context: .
+      dockerfile: services/ProductCatalogService/Dockerfile
+    container_name: product-catalog-2
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      MongoSettings__ConnectionString: mongodb://mongo:27017
+      MongoSettings__DatabaseName: ProductCatalogDb
+      RedisSettings__ConnectionString: redis:6379
+      Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+      Jwt__Issuer: IdentityService
+      Jwt__Audience: IdentityClients
+      Seq__Url: http://seq
+    depends_on:
+      - mongo
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  product-catalog-proxy:
+    image: nginx:1.25
+    container_name: product_catalog_proxy
+    volumes:
+      - ./nginx/catalog.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - product-catalog-service-1
+      - product-catalog-service-2
+    networks:
+      - microservices-net
+
+  order-service:
+    build:
+      context: .
+      dockerfile: services/OrderService/Dockerfile
+    container_name: order_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      ConnectionStrings__OrderConnection: Server=order-db,1433;Database=OrderDb;User Id=sa;Password=YourStrong@Password123;TrustServerCertificate=True;
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: guest
+      RabbitMQ__Password: guest
+      Seq__Url: http://seq
+    depends_on:
+      - order-db
+      - rabbitmq
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  inventory-service:
+    build:
+      context: .
+      dockerfile: services/InventoryService/Dockerfile
+    container_name: inventory_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      RedisSettings__ConnectionString: redis:6379
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: guest
+      RabbitMQ__Password: guest
+      Seq__Url: http://seq
+    depends_on:
+      - redis
+      - rabbitmq
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/NotificationService/Dockerfile
+    container_name: notification_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      Jwt__Key: SuperSecretJwtKeyThatIsAtLeast32CharsLong1234
+      Jwt__Issuer: IdentityService
+      Jwt__Audience: IdentityClients
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: guest
+      RabbitMQ__Password: guest
+      Seq__Url: http://seq
+    depends_on:
+      - rabbitmq
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  gateway:
+    build:
+      context: .
+      dockerfile: services/Gateway/Dockerfile
+    container_name: api_gateway
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      Seq__Url: http://seq
+    ports:
+      - "5000:80"
+    depends_on:
+      - identity-service
+      - donor-service
+      - raffle-service
+      - userauth-service
+      - product-catalog-proxy
+      - order-service
+      - inventory-service
+      - notification-service
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  bff:
+    build:
+      context: .
+      dockerfile: services/Bff/Dockerfile
+    container_name: bff_service
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:80
+      Seq__Url: http://seq
+    depends_on:
+      - gateway
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+    networks:
+      - microservices-net
+
+  nginx_lb:
+    image: nginx:1.25
+    container_name: nginx_lb
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - product-catalog-proxy
+      - gateway
+    networks:
+      - microservices-net
+
+  data-seeder:
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile
+    depends_on:
+      - gateway
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
+
+volumes:
+  identity_sql_data:
+  donor_sql_data:
+  order_sql_data:
+  raffle_sql_data:
+  userauth_sql_data:
+  mongo_data:
+  redis_data:
