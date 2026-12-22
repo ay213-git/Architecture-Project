@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using UserAuthService.DTOs;
 using UserAuthService.Interfaces;
 using UserAuthService.Models;
@@ -46,15 +45,14 @@ public class UserService : IUserService
             FirstName = createDto.FirstName,
             LastName = createDto.LastName,
             Email = createDto.Email,
-            PasswordHash = HashPassword(createDto.Password),
+            PasswordHash = BCrypt.Net.BCrypt.HashPassword(createDto.Password),
             Phone = createDto.Phone,
             Address = createDto.Address,
-            Role = createDto.Role
+            Role = UserRole.Customer
         };
 
         var createdUser = await _userRepository.CreateAsync(user);
-        _logger.LogInformation("User created with ID: {UserId}, Role: {Role}", createdUser.Id, createdUser.Role);
-
+        _logger.LogInformation("User created with ID: {UserId}", createdUser.Id);
         return MapToResponseDto(createdUser);
     }
 
@@ -67,7 +65,6 @@ public class UserService : IUserService
         {
             if (await _userRepository.EmailExistsAsync(updateDto.Email))
                 throw new ArgumentException($"Email {updateDto.Email} is already registered.");
-
             existingUser.Email = updateDto.Email;
         }
 
@@ -89,15 +86,9 @@ public class UserService : IUserService
     public async Task<LoginResponseDto?> AuthenticateAsync(string email, string password)
     {
         var user = await _userRepository.GetByEmailAsync(email);
-        if (user == null)
+        if (user == null || !BCrypt.Net.BCrypt.Verify(password, user.PasswordHash))
         {
-            _logger.LogWarning("Login attempt failed: User not found for email {Email}", email);
-            return null;
-        }
-
-        if (user.PasswordHash != HashPassword(password))
-        {
-            _logger.LogWarning("Login attempt failed: Invalid password for email {Email}", email);
+            _logger.LogWarning("Login attempt failed for email {Email}", email);
             return null;
         }
 
@@ -126,10 +117,5 @@ public class UserService : IUserService
             Role = user.Role.ToString(),
             CreatedAt = user.CreatedAt
         };
-    }
-
-    private static string HashPassword(string password)
-    {
-        return Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(password));
     }
 }
