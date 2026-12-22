@@ -46,7 +46,7 @@ public class UsersController : ControllerBase
     }
 
     [HttpGet]
-    [Authorize(Roles = "Admin,Manager")]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<IEnumerable<UserResponseDto>>> GetAll()
     {
         var users = await _userService.GetAllUsersAsync();
